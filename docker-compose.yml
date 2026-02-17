@@ -1,0 +1,33 @@
+# Privacy Proxy — Docker Compose for on-prem enterprise deployment
+# Runs: local agent + Ollama LLM
+
+services:
+  agent:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      - PORT=8787
+      - HOST=0.0.0.0
+      - OLLAMA_ENDPOINT=http://ollama:11434
+      - OLLAMA_MODEL=llama3.2
+      - LLM_DETECTION=true
+    volumes:
+      - agent-data:/root/.privacy-proxy
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    # Pull the model on first run:
+    # docker compose exec ollama ollama pull llama3.2
+
+volumes:
+  agent-data:
+  ollama-data:
